@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you cite this work, please cite the technical whitepaper and verified artifact."
+title: "Formal Verification of Coupled Contact-Lens First-Trial Optics: Proved Failure Regimes of Clinical Rules of Thumb, Independent Real-Ray Analysis, and Discrete Catalog Selection"
+authors:
+  - family-names: Hamilton
+    given-names: Christopher
+    email: christopherhamiltonresearch@gmail.com
+version: 1.0.0
+date-released: 2026-12-09
+license: Apache-2.0

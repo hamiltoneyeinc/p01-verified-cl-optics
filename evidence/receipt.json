@@ -1,0 +1,116 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "check_id": "abcd_4096_paraxial",
+      "limit": 1e-10,
+      "metric": "max_bounded_rel_err",
+      "passed": true,
+      "value": 2.9845709991172016e-16
+    },
+    {
+      "check_id": "snell_paraxial_convergence_1e3",
+      "limit": 0.0001,
+      "metric": "abs_err_D",
+      "passed": true,
+      "value": 3.703301792334912e-06
+    },
+    {
+      "check_id": "annular_quadrature_dyadic",
+      "limit": 1e-08,
+      "metric": "abs_err_D",
+      "passed": true,
+      "value": 0.0
+    },
+    {
+      "check_id": "frozen_analytical_predictions_all_match",
+      "limit": 1e-10,
+      "metric": "max_abs_err",
+      "passed": true,
+      "value": 2.1094237467877974e-15
+    },
+    {
+      "check_id": "sku_brute_force_and_properties",
+      "limit": 0,
+      "metric": "mismatch_count",
+      "passed": true,
+      "value": 0
+    },
+    {
+      "check_id": "on_eye_tear_reduces_aberration_vs_in_air",
+      "limit": 2.7801182102967115,
+      "metric": "oneye_mean_lt_air_marg_m10_7mm",
+      "passed": true,
+      "value": 0.7117903511182231
+    },
+    {
+      "check_id": "formalgen_accepted",
+      "limit": true,
+      "metric": "accepted",
+      "passed": true,
+      "value": true
+    }
+  ],
+  "command": [
+    "verify_p01.sh"
+  ],
+  "inputs": {
+    "expected.json": "032a6e17804902f578ff34c07dc8f81491513e2366cabd785b68ff378700c8b3",
+    "formalgen_p01.py": "09123b8559fccf52cb15d2dcff62713bdd2deb54fd76c20700dc20210255c010"
+  },
+  "kind": "full_replay",
+  "metrics": {
+    "air_sa_m10_3mm_D": "0.425",
+    "air_sa_m10_5mm_D": "1.265",
+    "air_sa_m10_7mm_D": "2.780",
+    "air_sa_p8_7mm_D": "2.554",
+    "bridge_corollary_theorems": 2,
+    "bridge_identity_theorems": 2,
+    "core_p01_theorems": 25,
+    "fg_num_axioms_audited": 69,
+    "fg_num_theorems": 38,
+    "gp_rho1_J_err_2D_D": "0.0044",
+    "gp_rho1_cyl_err_2D_D": "0.0089",
+    "gp_rho_value": "0.9956",
+    "lars_wrong_10deg_2D_res_D": "1.3681",
+    "max_abcd_rel_err": "2.98e-16",
+    "meridional_vs_naive_m10_m3_D": "0.5786",
+    "meridional_vs_naive_m6_m2_D": "0.2509",
+    "mf_nd_err_1024_D": "0.00070",
+    "mf_nd_err_256_D": "0.00125",
+    "mf_nd_err_4096_D": "0.00021",
+    "mf_quad_err_4096_D": "0.00e+00",
+    "n_abcd_cases": 4096,
+    "oneye_marg_m10_7mm_D": "1.493",
+    "oneye_marg_p8_7mm_D": "1.610",
+    "oneye_mean_m10_3mm_D": "0.121",
+    "oneye_mean_m10_5mm_D": "0.347",
+    "oneye_mean_m10_7mm_D": "0.712",
+    "oneye_mean_p8_7mm_D": "0.756",
+    "rot_10deg_2D_res_D": "0.6946",
+    "sam_fap_flat_8p6_err_D": "0.0878",
+    "sam_fap_steep_7p3_err_D": "0.4726",
+    "sku_cases_tested": 121,
+    "sku_catalog_size": 4842,
+    "sku_mismatches": 0,
+    "snell_parax_err_1e1_D": "0.0374",
+    "snell_parax_err_1e2_D": "0.000370",
+    "snell_parax_err_1e3_D": "0.0000037",
+    "vertex_4D_12mm_shift_D": "0.2017"
+  },
+  "outputs": {
+    "fig1_heuristic_errors.png": "51431bfea7abad8935a76457e6df1d5b010ca12fa8ad0daeceb978d794e38a62",
+    "fig2_snell_breakdown.png": "a2d17469914521961530875261b33ac97f4e5c45272318a467025dc4c5b13b66",
+    "formalgen_cert": "f2b2c9814ec4138b5c8eba5e9f40dade6160859a25708b5c49f1badfb6640534",
+    "results.json": "ce8a17db78a232aaae5a41444b6f1a6873cec311c7d79b55f8d45e571faf7982",
+    "whitepaper.pdf": "5ffdd2f0ed5417c4457089f4d424ac4a81d00ce6b561d77e2b084fd37cb415e2"
+  },
+  "project": "P01",
+  "receipt_sha256": "a8e5991cdfe6050184d7f51a130cc2df9dfa757c4b1f00a9c0570fcdf1802f72",
+  "run_id": "p01_full_verify",
+  "schema": "optoformal.receipt.v1",
+  "vendor": {
+    "vendor_clean": true,
+    "vendor_commit": "84c9d2a565a9c4be022d13d3ca33522b044030e4"
+  }
+}

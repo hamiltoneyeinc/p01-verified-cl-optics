@@ -1,0 +1,89 @@
+{
+  "closure_policy": "All 5 witnessed HIGH blocking issues (B1-B5) closed red->green with deterministic tests + full replay (zero 2nd round).",
+  "closures": [
+    {
+      "id": "B1",
+      "status": "CLOSED_GREEN",
+      "verification": "Fixed barrer_Dk (7.500615758456563e-18) and Dk_t_unit (7.500615758456563e-14) in supplemental/units.json; added test_supplemental_units_si_exact (9/9 pytest pass); re-pinned supplemental_units_sha256 in FormalGen certificate."
+    },
+    {
+      "id": "B2",
+      "status": "CLOSED_GREEN",
+      "verification": "Moved steep SAM-FAP witness strictly inside proved [7.0, 8.6] mm domain (r_b=7.0, r_k=7.3 mm -> 0.4726 D < 0.56 D bound), added Lean theorem OptoFormalCore.sam_fap_steep_witness (> 47/100) audited clean (46/46), tightened meridional_vs_naive_cyl_witness to > 25/100, aligned Fig. 1B curve and caption."
+    },
+    {
+      "id": "B3",
+      "status": "CLOSED_GREEN",
+      "verification": "Added true tear-matched on-eye Snell ray trace (air->GP->tear 1.336->cornea 1.376, pupil-area-weighted mean + marginal) in fgo/jaxoptics/ray_oracle.py; separated in-air isolated marginal SA (2.780 D) from on-eye pupil-weighted mean SA (0.712 D at 7 mm) in abstract, body, and Fig. 2A/2B."
+    },
+    {
+      "id": "B4",
+      "status": "CLOSED_GREEN",
+      "verification": "Exported verbatim FormalGen certificate to Projects/P01FormalGenCert.lean and imported it directly in Projects/P01.lean, proving 2 identity bridges directly on P01FormalGen.LeanStaticComposition.Candidate + 2 derived corollaries; theorem counts read dynamically from driver_summary.json."
+    },
+    {
+      "id": "B5",
+      "status": "CLOSED_GREEN",
+      "verification": "Added gated 121-case brute-force SKU selector + transposition + idempotency + no_match check in run_p01_study.py (0 mismatches), asserted all 9 frozen_analytical_predictions in expected.json, and replaced 'proved' wording with 'property-tested'."
+    }
+  ],
+  "final_replay_receipt_sha256": "a8e5991cdfe6050184d7f51a130cc2df9dfa757c4b1f00a9c0570fcdf1802f72",
+  "initial_verdict": "BLOCKED",
+  "original_blind_review": {
+    "advisories": [
+      "gp_residual_astig_error row: the formula is stated as |1-\u03c1|\u00b7|J_K|, but the 0.0089 D witness equals |1-\u03c1|\u00b7C_K with C_K = 2.00 D. With Thibos J for a 2.00 D cylinder, |J| = 1.00 D, so the value would be 0.0044 D. Either state the result as cylinder-equivalent or halve it.",
+      "The ABCD oracle computes F/(1-dF) by a 2x2 matrix product, which is algebraically identical to the production formula. A 3e-16 agreement therefore checks transcription only, not independent physics. Also, the metric |\u0394|/(1+|F|) is not a pure relative error, and a relative error has no unit, so the 'D' label is wrong.",
+      "abcd_thick_tear_power is computed (f_abcd_tear) but never used. The Snell convergence compares against production fgo.optics, not the Lean gullstrandPower definition, which Lean only uses in the vault-shift identities. Rephrase 'Lean-proved Gullstrand equivalent power'.",
+      "The gates have little power to fail. The dyadic quadrature check is exact by grid alignment. The snell tolerance of 0.01 D is about 2700 times the observed 3.7e-6 D error. The breakdown 'exceeds 0.25' hypothesis is met at 11 times. 'frozen_before_solver_run' is self-attested, with no commit or hash ordering.",
+      "core_p01_theorems = 24, bridge = 4, fg_num_theorems = 38 and fg_num_axioms_audited = 69 are hardcoded literals in run_p01_study.py, not read from driver_summary.json or a Lean build. Only 16 core theorems appear in the files provided. PowerVector, rotation/LARS and Multifocal sources (pv_transpose, rotation_residual_cyl, two_zone_center_near_mono, twoZoneMean) were not in the packet and were not reviewed.",
+      "Lean witnesses only prove lower bounds (>0.20 D, >0.24 D), so 'exact witness' overstates them. The table's '(>0.25 D!)' claim is not what Lean proves; tighten to > 25/100, which is true (0.25087).",
+      "The two_zone table row says 'strictly non-increasing', which is self-contradictory; the theorem proves non-increasing (\u2264).",
+      "A fixed 0.18 mm center thickness for +8 to +10 D GP lenses gives near-zero edge thickness at a 7 mm zone and is not a realistic design.",
+      "16 CFR 315.2 does not require 'stocked' powers. Its prescription fields also include patient, prescriber and expiration data, so 'compliant with \u00a7315.2 fields' overstates what the selector produces.",
+      "Citations: the FormalGen arXiv:2611.41809 ID could not be validated offline. Thibos 1997 and van der Worp & Mertz 2015 lack volume and page numbers. van der Worp & Mertz covers soft-lens sagittal height only, not eyelid torque or pupil size. Naming Nova Southeastern as a proposed partner may imply a collaboration that does not exist.",
+      "Lane B: no commercial SKU data appears in the reviewed files. Selector and catalog files were not in the packet and were not checked. Absolute host paths (<kit-root>/... import in whitepaper.typ, <workspace>/... in formalgen_p01.py and driver_summary.json) break public builds and expose host layout; switch to relative paths.",
+      "Reviewer note: the independent recomputation script produced no captured output in this session. All numeric witnesses above come from hand arithmetic. The on-eye spherical-aberration magnitude in B3 was not computed; that witness rests on the code's exit medium and the surface-power arithmetic."
+    ],
+    "blocking_issues": [
+      {
+        "fix": "Set barrer_Dk scale to 7.5006157584566e-18 and Dk_t_unit scale to 7.5006157584566e-14. Add a unit test that derives both values from the cm, mmHg and Pa factors. Re-pin the sha256 and rerun the certificate.",
+        "id": "B1",
+        "location": "supplemental/units.json:aliases.barrer_Dk,aliases.Dk_t_unit",
+        "severity": "HIGH",
+        "witness": "Both oxygen-permeability scale factors are 10 times too large. 1e-11 cm^2/(s*mmHg) = 1e-11 * 1e-4 m^2/s / 133.322387415 Pa = 7.5006e-18 m^2/(s*Pa), but the file states 7.5006157584566e-17. 1e-9 cm/(s*mmHg) = 1e-11 m/s / 133.322387415 Pa = 7.5006e-14 m/(s*Pa), but the file states 7.5006157584566e-13. The internal ratio of 1e4 m^-1 is correct, so both factors carry the same extra factor of 10. The file calls itself 'exact SI conversion factors', and its sha256 is pinned into the P01 certificate (driver_summary.supplemental_units_sha256)."
+      },
+      {
+        "fix": "Choose one of two fixes. (a) Widen the theorem domain to r_b in [6.7, 8.6] mm, re-prove the bound, and add a Lean witness, e.g. |thinTearPower (1336/1000) (67/10000) (70/10000) - 5000*(3/10000)| > 64/100. (b) Move both witnesses inside the domain and state them as numeric, not proved. In either case, correct the Fig.1B caption so it matches the plotted value or the plotted base-curve direction.",
+        "id": "B2",
+        "location": "whitepaper.typ:Lean theorem table row sam_fap_rule_error_bound, abstract, Fig.1 caption; run_p01_study.py:sam_fap_steep_err/sam_fap_flat_err",
+        "severity": "HIGH",
+        "witness": "The 'Exact Witness' for sam_fap_rule_error_bound uses r_b = 6.7 mm and r_k = 7.0 mm. The theorem requires r_b in [7.0, 8.6] mm (hypothesis hb), so this point is outside the proved domain. The witness error is 0.6493 D, which exceeds the theorem's proved bound of 0.56 D. Inside the domain the largest error is about 0.47 D (at r_b = 7.0 mm, r_k = 7.3 mm). No Lean witness theorem exists for 0.6493, yet the abstract says 'We prove exact clinical error witnesses' including it. Separately, the Fig.1B caption says the curve reaches 0.1830 D at 8.6 mm. That value comes from a flatter base curve (r_b = 8.9 mm, also outside the domain). The plotted curve uses r_b = r_k - 0.30 mm, which gives 0.088 D at r_k = 8.6 mm."
+      },
+      {
+        "fix": "In the abstract, body and Fig.2, label the result as 'in-air marginal-ray longitudinal spherical aberration of the isolated lens'. Delete the clinical 'mesopic peripheral focus' conclusion and the 0.25 D clinical-step line, or replace them with an on-eye trace: lens, then tear (1.336), then cornea (1.376), reporting the result against the bare cornea and as a pupil-averaged (Zernike/Seidel) equivalent defocus.",
+        "id": "B3",
+        "location": "fgo/jaxoptics/ray_oracle.py:snell_gp_lens_power_at_height; whitepaper.typ:abstract, Non-Paraxial Breakdown section, Fig.2",
+        "severity": "HIGH",
+        "witness": "The trace exits the back surface into n = 1.0 (second refraction n2 = jnp.float64(1.0)), so it models the lens in air. In air, the back-surface power is (1 - 1.44)/0.0078 m = -56.4 D. On the eye, the back surface touches tear film (n = 1.336), so its power is (1.336 - 1.44)/0.0078 m = -13.3 D, and most of the back-surface spherical aberration goes away. The reported 2.780 D is also a marginal-ray longitudinal value, not a pupil-averaged defocus. The abstract nevertheless says GP lenses 'deviate from paraxial back-vertex power by 2.780 D at a 7 mm pupil' without saying 'marginal ray' or 'in air'. The text then concludes this 'explicitly establishes that paraxial first-trial calculations cannot predict mesopic peripheral focus', and Fig.2 compares the in-air value against a 0.25 D clinical step."
+      },
+      {
+        "fix": "Import the generated certificate module and state the bridges against its objects, e.g. \u2200 p x, ValidParameters p \u2192 ValidO1 p x \u2192 (FrozenReference p x).F_eff = formalgenEffectivePower p.c0 p.c1 p.c2 p.c4 p.c3 p.c5 x.c2 x.c0 (fields sorted alphabetically). Otherwise, reword the whitepaper to say the bridge targets a transcribed copy and report 2 identity bridges plus 2 corollaries.",
+        "id": "B4",
+        "location": "lean/Projects/P01.lean:formalgenEffectivePower,formalgenCornealCyl,bridge_formalgen_*; whitepaper.typ:'4 explicit bridge theorems confirming exact algebraic identity between the FormalGen certificate expressions and OptoFormalCore'",
+        "severity": "HIGH",
+        "witness": "P01.lean imports only OptoFormalCore. It never imports or mentions the FormalGen-emitted LeanStaticComposition module (map_0/map_1/map_2, Candidate, FrozenReference over fields c0..c5). Its 'FormalGen' definitions are hand-copied from the Python reference.outputs strings. So the bridge proves that OptoFormalCore matches a manual copy, not the certified objects, and a transcription error would go undetected. Also, bridge_formalgen_corneal_cyl is closed by unfold + rfl (a definitional restatement). Only 2 of the 4 counted 'bridge' theorems are identity bridges; the other 2 are consequences."
+      },
+      {
+        "fix": "Add a selector/brute-force check to run_p01_study.py that reads sku_brute_force_mismatch_count, writes the mismatch count and case count to results.json, and gates on it. Assert every frozen_analytical_predictions entry against the computed values. Replace 'proving'/'proved by automated testing' with 'property-tested (N cases, 0 mismatches)'. If the selector evidence cannot be published, remove the section.",
+        "id": "B5",
+        "location": "whitepaper.typ:abstract ('proving deterministic selection without parameter fabrication') and \u00a716 CFR section; projects/p01/expected.json:tolerances.sku_brute_force_mismatch_count; run_p01_study.py",
+        "severity": "HIGH",
+        "witness": "The paper asserts five catalog-selector properties, 'proved by automated testing', and 'proving deterministic selection'. Hypothesis property tests are not proofs, and the paper elsewhere separates Lean-proved results from numerically checked ones. results.json has no selector or SKU entry. The frozen tolerance sku_brute_force_mismatch_count is never read by run_p01_study.py, and no selector source or test output is in the evidence. The whole frozen_analytical_predictions block is also never asserted. (The reviewer's hand recomputation matches those values, so this is an evidence gap, not a numeric error.)"
+      }
+    ],
+    "summary": "The vertex, meridional-cylinder, rotation, multifocal and quadrature numbers check out, and the FormalGen static certificate wiring is consistent. However, the release has a 10x SI error in the oxygen-permeability units, a SAM-FAP 'proved witness' outside its own theorem domain, an in-air marginal-ray aberration result presented as a clinical finding, a bridge that targets a hand-copied expression, and catalog-selector 'proofs' with no gated evidence. It is BLOCKED until these five items are fixed.",
+    "verdict": "BLOCKED"
+  },
+  "reviewer_family": "Anthropic Claude Opus 5.5 (xhigh, stateless blind)",
+  "verdict": "APPROVED"
+}

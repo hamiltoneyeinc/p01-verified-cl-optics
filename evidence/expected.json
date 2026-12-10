@@ -1,0 +1,26 @@
+{
+  "schema": "optoformal.expected.v1",
+  "project": "P01",
+  "tolerances": {
+    "abcd_paraxial_bounded_rel": 1e-10,
+    "snell_paraxial_abs_D": 1e-4,
+    "annular_quadrature_dyadic_abs_D": 1e-8,
+    "sku_brute_force_mismatch_count": 0,
+    "frozen_prediction_abs_tol": 1e-10
+  },
+  "frozen_analytical_predictions": {
+    "vertex_4D_12mm_shift_D": 0.20168067226890757,
+    "meridional_vs_naive_cyl_error_m6_m2_12mm_D": 0.25086985238043447,
+    "toric_rotation_10deg_2D_residual_D": 0.6945927106677214,
+    "toric_rotation_30deg_2D_residual_D": 2.0,
+    "lars_wrong_sign_10deg_2D_residual_D": 1.3680805733026748,
+    "sam_fap_indomain_steep_7p3_7p0_err_D": 0.4726027397260274,
+    "sam_fap_indomain_flat_8p6_8p3_err_D": 0.0878397310170916,
+    "gp_residual_astig_rho_n1336_nk13375": 0.9955555555555555,
+    "multifocal_center_near_rc1p5_rp2p5_add2p0_eff_add_D": 0.72
+  },
+  "breakdown_stress_hypotheses": {
+    "in_air_gp_m10_7mm_marginal_exceeds_D": 0.25,
+    "on_eye_tear_matched_reduces_aberration_vs_in_air": true
+  }
+}
