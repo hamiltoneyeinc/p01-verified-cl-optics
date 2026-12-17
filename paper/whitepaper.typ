@@ -1,4 +1,4 @@
-// Compile from the repository root: typst compile --root . --creation-timestamp 1797379200 paper/whitepaper.typ paper/whitepaper.pdf
+// Compile from the repository root: typst compile --root . --creation-timestamp 1797465600 paper/whitepaper.typ paper/whitepaper.pdf
 #import "opto_paper.typ": opto_paper, R, doi_link, toprule, midrule, bottomrule
 
 #let data = json("../evidence/results.json")
@@ -97,7 +97,7 @@ $ F_"c1" &= F_s / (1 - d F_s), \
   F_"cl" &= F_"c1" - (n_t - 1) (1 / r_b - 1 / r_k), \
   F_"eff" &= F_"cl" + A_c (r_c / r_p)^2. $
 
-All FormalGen quantities use SI units (m, 1/m, or dimensionless 1). The declared domain is $0 <= d <= 20$ mm, $1.3 <= n_t <= 1.4$, $6 <= r_b, r_k <= 10$ mm, $0.5 <= r_c <= 2.5$ mm, $1 <= r_p <= 4$ mm, and $A_c >= 0$. Both vertex denominators must also be positive. Every numerical result below uses $n_t = 1.336$.
+All FormalGen quantities use SI units (m, 1/m, or dimensionless 1). The declared domain is $0 <= d <= 20$ mm, $1.3 <= n_t <= 1.4$, $6 <= r_b, r_k <= 10$ mm, $0.5 <= r_c <= 2.5$ mm, $1 <= r_p <= 4$ mm, and $A_c >= 0$. Both vertex denominators ($1 - d F_s$ and $1 - d (F_s + C_s)$) must be positive; the separate-vertexing comparison below also requires $1 - d C_s != 0$. Every numerical result below uses $n_t = 1.336$.
 
 Unmodified upstream FormalGen (commit `84c9d2a5`, Apache-2.0) accepts this chain through `formalgen.verification.verify(..., representation="static_maps")`. The emitted artifact contains #R(data, "fg_num_theorems") theorems and audits the axioms of #R(data, "fg_num_axioms_audited") categorical, domain, and unit declarations, with `accepted = True`, zero `sorry`, and no custom axioms. These theorems cover definedness, domain preservation, nonempty domains, unit consistency, and equality between the composed maps and a frozen reference formula. They do not bound any clinical error.
 
@@ -118,7 +118,7 @@ The shared library, `OptoFormalCore`, contains #core_total theorems: #core_count
     [With $V(d, F) = F\/(1 - d F)$, $abs(V(d, F) - F) < 0.21$ D whenever $abs(F) <= 4$ D and $0 <= d <= 12$ mm. At +4.00 D and 12 mm the shift is $> 0.20$ D, which exceeds the 0.125 D half-step.],
     [+4.00 D at 12 mm: \ +#R(data, "vertex_4D_12mm_shift_D")~D],
     [`meridional_vs_naive_cyl_error` \ `meridional_vs_naive_cyl_witness`],
-    [Closed form for the meridional cylinder $V(d, S + C) - V(d, S)$ minus the separately vertexed cylinder $V(d, C)$. The magnitude is $> 0.25$ D at the witness.],
+    [Closed form for the meridional cylinder $V(d, S + C) - V(d, S)$ minus the separately vertexed cylinder $V(d, C)$ whenever $1 - d S != 0$, $1 - d(S + C) != 0$, and $1 - d C != 0$. The magnitude is $> 0.25$ D at the witness.],
     [−6.00 −2.00 at 12 mm: \ #R(data, "meridional_vs_naive_m6_m2_D")~D],
     [`pv_transpose` \ `pv_minus_cyl_injective`],
     [The Thibos vector $(M, J_0, J_45)$ is invariant under transposition. It determines $(S, C, alpha)$ uniquely when $C < 0$ and $0 <= alpha < pi$.],
@@ -131,7 +131,7 @@ The shared library, `OptoFormalCore`, contains #core_total theorems: #core_count
     [$r_b = 7.0$, $r_k = 7.3$ mm: \ #R(data, "sam_fap_steep_7p3_err_D")~D],
     [`gp_residual_astig_error`],
     [For a spherical gas-permeable lens, $J_"res" = J_"rx" - rho J_K$ with $rho = (n_t - 1)\/(n_k - 1)$. Assuming $rho = 1$ errs by exactly $abs(1 - rho) abs(J_K)$.],
-    [$rho =$ #R(data, "gp_rho_value") ($n_k = 1.3375$) \ $C_K = 2.00$ D: \ $Delta J =$ #R(data, "gp_rho1_J_err_2D_D")~D \ $Delta C =$ #R(data, "gp_rho1_cyl_err_2D_D")~D],
+    [$rho =$ #R(data, "gp_rho_value") ($n_k = 1.3375$) \ $C_K = 2.00$ D: \ $Delta J =$ #R(data, "gp_rho1_J_err_2D_D")~D \ $2 Delta J =$ #R(data, "gp_rho1_cyl_err_2D_D")~D (aligned max)],
     [`two_zone_center_near_mono` \ `mean_square_decomp`],
     [If the center power is at least the outer power, the area-weighted power stays between the two and is non-increasing ($<=$) as the pupil dilates beyond $r_c$. The mean-square error splits exactly into squared bias plus variance.],
     [Exact formula and \ bounds],
@@ -142,7 +142,7 @@ The shared library, `OptoFormalCore`, contains #core_total theorems: #core_count
 
 Power vectors follow #cite(<thibos1997>, form: "prose"). The remaining theorems prove that vertex transfer composes and inverts wherever its denominators are nonzero, that it preserves sign and is strictly increasing wherever they are positive, that the cylinder axis has period $pi$, and that weighted means stay within the range of their inputs. For thick tear lenses, they give the exact change in Gullstrand power when the vault changes.
 
-@fig:heuristics shows how the two largest errors vary. Separate cylinder vertexing has no error at plano and grows with the magnitude of the sphere. At −10.00 −3.00 the error reaches #R(data, "meridional_vs_naive_m10_m3_D")~D. The linear tear-lens rule is most wrong on steep corneas. For a lens 0.30 mm steeper than the cornea, the error is #R(data, "sam_fap_steep_7p3_err_D")~D at $r_k = 7.3$ mm but only #R(data, "sam_fap_flat_8p6_err_D")~D at $r_k = 8.6$ mm. By contrast, assuming $rho = 1$ for a spherical gas-permeable lens changes the predicted cylinder by only #R(data, "gp_rho1_cyl_err_2D_D")~D when the corneal astigmatism is 2.00 D.
+@fig:heuristics shows how the two largest errors vary. Separate cylinder vertexing has no error at plano and grows with the magnitude of the sphere. At −10.00 −3.00 the error reaches #R(data, "meridional_vs_naive_m10_m3_D")~D. The linear tear-lens rule is most wrong on steep corneas. For a lens 0.30 mm steeper than the cornea, the error is #R(data, "sam_fap_steep_7p3_err_D")~D at $r_k = 7.3$ mm but only #R(data, "sam_fap_flat_8p6_err_D")~D at $r_k = 8.6$ mm. By contrast, assuming $rho = 1$ for a spherical gas-permeable lens changes the predicted residual astigmatism by at most a cylinder-equivalent vector error bound of $2 Delta J =$ #R(data, "gp_rho1_cyl_err_2D_D")~D when corneal astigmatism is 2.00 D (attained when axes align; scalar cylinder magnitude change depends on relative axis).
 
 #figure(
   image("figures/fig1_heuristic_errors.pdf", width: 100%),
@@ -155,9 +155,9 @@ The gate tolerances and #expected.frozen_analytical_predictions.len() analytical
 
 == Implementation and Convergence
 
-*Vertex transfer.* Over #R(data, "n_abcd_cases") seeded random prescriptions ($F in [-16, +12]$ D, $d in [0, 18]$ mm), the production code agrees with an independent $2 times 2$ ABCD ray-transfer implementation. The bounded relative error $abs(Delta F)\/(1 + abs(F))$, with $F$ the transferred power, is at most #sci(R(data, "max_abcd_rel_err")) (dimensionless; gate #pow10(gate("abcd_4096_paraxial").limit)). The ABCD product reduces to the same closed form, so this test checks equivalence of implementations rather than new physics.
+*Vertex transfer.* Over #R(data, "n_abcd_cases") seeded random prescriptions ($F in [-16, +12]$ D, $d in [0, 18]$ mm), the production code agrees with an independent $2 times 2$ ABCD ray-transfer implementation. The maximum bounded relative error $abs(Delta F)\/(1 + abs(F))$, with $F$ the transferred power, is $approx$ #sci(R(data, "max_abcd_rel_err")) (under $2.99 times 10^(-16)$, dimensionless; gate #pow10(gate("abcd_4096_paraxial").limit); a separate thick-tear ABCD check passes the same gate). The ABCD product reduces to the same closed form, so this test checks equivalence of implementations rather than new physics.
 
-*Snell convergence.* We trace exact vector Snell rays through a thick tear slab in air ($r_b = 7.5$ mm, $r_k = 8.0$ mm, vault 250 µm) at three relative ray heights. The result converges quadratically to the closed-form Gullstrand equivalent power. The absolute error is #R(data, "snell_parax_err_1e1_D")~D at $r\/r_b = 10^(-1)$, #R(data, "snell_parax_err_1e2_D")~D at $10^(-2)$, and #R(data, "snell_parax_err_1e3_D")~D at $10^(-3)$, where the gate is #pow10(gate("snell_paraxial_convergence_1e3").limit)~D.
+*Snell convergence.* We trace exact vector Snell rays through a thick tear slab in air ($r_b = 7.5$ mm, $r_k = 8.0$ mm, vault 250 µm) at three relative ray heights. The result converges quadratically to the closed-form Gullstrand equivalent power. The absolute error is $approx$ #R(data, "snell_parax_err_1e1_D")~D at $r\/r_b = 10^(-1)$, $approx$ #R(data, "snell_parax_err_1e2_D")~D at $10^(-2)$, and $approx$ #R(data, "snell_parax_err_1e3_D")~D (under 0.0000038 D) at $10^(-3)$, where the gate is #pow10(gate("snell_paraxial_convergence_1e3").limit)~D.
 
 *Pupil quadrature.* Independent JAX quadrature, uniform in the area coordinate $u = (r\/r_p)^2$, reproduces the closed-form two-zone mean. When the zone boundary falls on a grid edge ($r_c = 1.5$ mm, $r_p = 3.0$ mm), the error is zero in float64 at $N = 4096$ (#R(data, "mf_quad_err_4096_D")~D; gate #pow10(gate("annular_quadrature_dyadic").limit)~D). When it does not ($r_c = 1.5$ mm, $r_p = 2.5$ mm), the error falls monotonically from #R(data, "mf_nd_err_256_D")~D at $N = 256$ to #R(data, "mf_nd_err_1024_D")~D at $N = 1024$ and #R(data, "mf_nd_err_4096_D")~D at $N = 4096$.
 
@@ -203,7 +203,7 @@ In-air focimetry therefore exaggerates the spherical aberration of high-power sp
 
 = Catalog Selection
 
-Under the U.S. Contact Lens Rule, 16~CFR~§315.2 @ftc315, a complete prescription includes patient, prescriber, and expiration fields alongside discrete lens parameters: manufacturer or material, base curve, diameter, and power. Our software computes the continuous optical target first. It then searches a separate registry of discrete stock-keeping units (SKUs) that stores only the lens-parameter subset. Patient, prescriber, and expiration data stay in the clinical health record, so the registry alone is not a complete prescription. Because the selector returns only registry members, it cannot fabricate an unstocked parameter combination by rounding onto a Cartesian grid.
+Under the U.S. Contact Lens Rule, 16~CFR~§315.2 @ftc315, a complete prescription includes patient, prescriber, and expiration fields alongside discrete lens parameters: power, material or manufacturer (and, for private-label lenses, the name of the manufacturer, trade name of the private label brand, and equivalent brand name if applicable), base curve or appropriate designation, and diameter when appropriate. Our software computes the continuous optical target first. It then searches a separate registry of discrete stock-keeping units (SKUs) that stores only the lens-parameter subset. Patient, prescriber, and expiration data stay in the clinical health record, so the registry alone is not a complete prescription. Because the selector returns only registry members, it cannot fabricate an unstocked parameter combination by rounding onto a Cartesian grid.
 
 We test the selector on #R(data, "sku_cases_tested") deterministic cases against a synthetic demo catalog of #R(data, "sku_catalog_size") SKUs. Of these, #(data.sku_cases_tested - 1) are seeded prescriptions spread over four lens types, and one is deliberately out of range. An exhaustive enumerator checks catalog membership and the minimum Thibos power-vector residual within fixed acceptance windows. Further property tests check transposition invariance for every seeded case, idempotency at $d = 0$ for matched soft lenses, and an explicit `no_match` for the out-of-range case. The tests record #R(data, "sku_mismatches") mismatches. The enumerator reuses the production optical target, so it verifies the selection step and not the target itself.
 
@@ -219,9 +219,9 @@ We test the selector on #R(data, "sku_cases_tested") deterministic cases against
     table.header([*Evidence layer*], [*Scope and status in this study*]),
     midrule,
     [Mathematically proved \ (Lean 4.12.0)],
-    [Algebraic, dimensional, monotonicity, transposition, and LARS sign consistency of the declared equations, with the in-domain tear-lens bound and witness and the multifocal dilation bound. The results are bridged directly to the FormalGen `Candidate` object, with zero `sorry` and standard axioms only.],
+    [In `Projects.P01`, two identity bridges (`bridge_candidate_effective_power`, `bridge_candidate_corneal_cyl`) and two corollaries link the FormalGen `Candidate` object directly to the effective-power and corneal-cylinder formulas. Separately in `OptoFormalCore`, #core_total theorems prove algebraic, dimensional, monotonicity, transposition, LARS sign, in-domain tear-lens bound/witness, and multifocal dilation properties (all zero `sorry`, standard axioms only).],
     [Numerically verified and property-tested],
-    [#R(data, "n_abcd_cases")-case ABCD implementation check (at most #sci(R(data, "max_abcd_rel_err"))), three-level Snell convergence (#R(data, "snell_parax_err_1e3_D")~D at the finest level), quadrature convergence, the comparison of spherical aberration in air and on the eye, and the #R(data, "sku_cases_tested")-case catalog selector check (#R(data, "sku_mismatches") mismatches).],
+    [#R(data, "n_abcd_cases")-case vertex ABCD check (max error $approx$ #sci(R(data, "max_abcd_rel_err")), under $2.99 times 10^(-16)$) plus thick-tear ABCD check, three-level Snell convergence ($approx$ #R(data, "snell_parax_err_1e3_D")~D, under 0.0000038 D at $10^(-3)$), quadrature convergence, the comparison of spherical aberration in air and on the eye, and the #R(data, "sku_cases_tested")-case catalog selector check (#R(data, "sku_mismatches") mismatches).],
     [Requires bench or clinical validation],
     [On-eye fit accuracy, which depends on unmeasured sagittal height (SAG) and horizontal visible iris diameter (HVID), eyelid-driven toric rotation, tear-film dehydration, gas-permeable lens flexure, internal aberration of the crystalline lens, and neural blur adaptation.],
     bottomrule,
@@ -233,7 +233,7 @@ We test the selector on #R(data, "sku_cases_tested") deterministic cases against
 
 *What they do not replace.* None of these results replaces on-eye clinical fitting. Central keratometry omits full-chord corneal SAG and HVID. Lid-driven toric rotation requires slit-lamp verification. Multifocal visual performance requires patient-specific pupillometry and over-refraction.
 
-*Model limits.* The ray traces use rotationally symmetric spherical surfaces, one lens index, one back radius, and one aligned tear film. They stop at the anterior cornea. Aspheric lens designs, aspheric corneas, and internal ocular aberrations would change the values in @tbl:aberration.
+*Model limits.* The ray traces use rotationally symmetric spherical surfaces, one lens index, one back radius, and one aligned tear film. They stop at the anterior cornea. Aspheric lens designs or aspheric corneas would change the anterior-cornea values in @tbl:aberration; internal ocular aberrations (crystalline lens and posterior cornea) leave those defined anterior-cornea endpoints unchanged while altering retinal focus and visual performance.
 
 *Axiom audit.* The public tree prints the axioms of all #R(data, "fg_num_axioms_audited") FormalGen declarations and of the #(data.bridge_identity_theorems + data.bridge_corollary_theorems) bridge results. The shared library modules contain no `sorry` and declare no axioms. The release review records a clean axiom audit that includes `sam_fap_steep_witness`, but the public tree has no audit commands for the shared library itself.
 
@@ -251,13 +251,13 @@ Whether better arithmetic improves first-trial success remains an open clinical 
 
 *Open release.* The formally verified mathematical core, Lean 4 proof artifacts, independent validation scripts, and synthetic-catalog demo described here are released openly under Apache-2.0 for peer verification. Commercial multi-brand catalog feeds and original-equipment-manufacturer (OEM) integrations are maintained separately outside this public release.
 
-*Availability.* Code, proofs, and receipts are at #link("https://github.com/hamiltoneyeinc/p01-verified-cl-optics") and on Zenodo (#doi_link("10.5281/zenodo.25330542")\; concept DOI #doi_link("10.5281/zenodo.25052788")). FormalGen is at #link("https://github.com/lamm-mit/FormalGen"). Rebuilding the proofs requires a Lean project with Mathlib and FormalGen's `Static` module. Rerunning the study script requires the FormalGen driver summary. The public tree does not include these build inputs. The figures and this document can be regenerated from the repository root:
+*Availability.* Code, proofs, and receipts are at #link("https://github.com/hamiltoneyeinc/p01-verified-cl-optics") and on Zenodo (#doi_link("10.5281/zenodo.25330542")\; concept DOI #doi_link("10.5281/zenodo.25052788")). FormalGen is at #link("https://github.com/lamm-mit/FormalGen"). Rebuilding the proofs requires a Lean project with Mathlib, an `OptoFormalCore` aggregate import module, and FormalGen's `Static` module. Rerunning the study script requires the FormalGen driver summary. The public tree does not include these build inputs. The figures (requiring Python 3.12+ with `numpy` and `matplotlib`) and this document (Typst 0.15.1) can be regenerated from the repository root:
 
 ```bash
 python3 paper/make_figures.py
-typst compile --root . --creation-timestamp 1797379200 paper/whitepaper.typ paper/whitepaper.pdf
+typst compile --root . --creation-timestamp 1797465600 paper/whitepaper.typ paper/whitepaper.pdf
 ```
 
-*Version history.* Version 1.1.0 revises the text and figures and leaves the v1.0.0 (#doi_link("10.5281/zenodo.25052789")) proofs, study code, and receipts unchanged. It also corrects one count. Version 1.0.0 reported #R(data, "core_p01_theorems") shared library theorems, a number entered by hand in the study script. A direct count of the released Lean sources gives #core_total.
+*Version history.* Version 1.1.0 revises the text and figures and leaves the v1.0.0 (#doi_link("10.5281/zenodo.25052789")) proofs, study code, and receipts unchanged (note that the preserved `evidence/receipt.json` records an earlier intermediate build PDF digest `5ffdd2f0...`, distinct from the locked v1.0.0 PDF `0200b87e...` and v1.1.0 PDF). It also corrects one count. Version 1.0.0 reported #R(data, "core_p01_theorems") shared library theorems, a number entered by hand in the study script. A direct count of the released Lean sources gives #core_total.
 
 #bibliography("refs.bib", style: "harvard-cite-them-right", title: [References])

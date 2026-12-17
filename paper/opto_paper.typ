@@ -78,8 +78,8 @@
   show figure: set block(above: 1.3em, below: 1.3em)
   show figure.caption: it => block(width: 100%, {
     set align(left)
-    set text(size: 9pt)
-    set par(justify: false, leading: 0.5em)
+    set text(size: 8.6pt)
+    set par(justify: false, leading: 0.48em)
     it
   })
 
