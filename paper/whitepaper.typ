@@ -92,25 +92,26 @@ The FormalGen framework @marom2026 compiles chains of physical laws into machine
 
 The model takes the spectacle-plane principal powers and the near add $(F_s, C_s, A_c)$ through three maps. The first is exact meridional vertex transfer over the distance $d$. The second is thin tear-lens compensation between the back optic zone radius $r_b$ and the corneal radius $r_k$, with tear index $n_t$. The third is area weighting of a two-zone, center-near multifocal with near-zone radius $r_c$ inside a pupil of radius $r_p >= r_c$:
 
-$ F_"c1" &= F_s / (1 - d F_s), \
-  C_c &= (F_s + C_s) / (1 - d (F_s + C_s)) - F_"c1", \
-  F_"cl" &= F_"c1" - (n_t - 1) (1 / r_b - 1 / r_k), \
-  F_"eff" &= F_"cl" + A_c (r_c / r_p)^2. $
+$ F_"c1" = F_s / (1 - d F_s), quad C_c = (F_s + C_s) / (1 - d (F_s + C_s)) - F_"c1", \
+  F_"cl" = F_"c1" - (n_t - 1) (1 / r_b - 1 / r_k), quad F_"eff" = F_"cl" + A_c (r_c / r_p)^2. $
 
 All FormalGen quantities use SI units (m, 1/m, or dimensionless 1). The declared domain is $0 <= d <= 20$ mm, $1.3 <= n_t <= 1.4$, $6 <= r_b, r_k <= 10$ mm, $0.5 <= r_c <= 2.5$ mm, $1 <= r_p <= 4$ mm, and $A_c >= 0$. Both vertex denominators ($1 - d F_s$ and $1 - d (F_s + C_s)$) must be positive; the separate-vertexing comparison below also requires $1 - d C_s != 0$. Every numerical result below uses $n_t = 1.336$.
 
 Unmodified upstream FormalGen (commit `84c9d2a5`, Apache-2.0) accepts this chain through `formalgen.verification.verify(..., representation="static_maps")`. The emitted artifact contains #R(data, "fg_num_theorems") theorems and audits the axioms of #R(data, "fg_num_axioms_audited") categorical, domain, and unit declarations, with `accepted = True`, zero `sorry`, and no custom axioms. These theorems cover definedness, domain preservation, nonempty domains, unit consistency, and equality between the composed maps and a frozen reference formula. They do not bound any clinical error.
 
-The companion module `Projects.P01` imports the emitted proof module, republished under its own namespace, and links it to our shared optics library. The #R(data, "bridge_identity_theorems") identity bridges are stated directly on the generated `Candidate` object. `bridge_candidate_effective_power` identifies its effective power with the library's area-weighted mean, and `bridge_candidate_corneal_cyl` identifies its corneal cylinder with the library's meridional vertex difference. These bridges remove manual transcription between FormalGen and the library theorems. The #R(data, "bridge_corollary_theorems") corollaries prove that $F_"cl" <= F_"eff" <= F_"cl" + A_c$ for every admissible input, and that a steeper back optic zone radius strictly lowers the required lens power.
+The companion module `Projects.P01` imports the emitted proof module, republished under its own namespace, and links it to our shared optics library. The #R(data, "bridge_identity_theorems") identity bridges are stated directly on the generated `Candidate` object. `bridge_candidate_effective_power` identifies its effective power with the library's area-weighted mean, and `bridge_candidate_corneal_cyl` identifies its corneal cylinder with the library's meridional vertex difference. These bridges remove manual transcription between FormalGen and the library theorems. Of the #R(data, "bridge_corollary_theorems") companion corollaries, `corollary_certified_multifocal_bounds` proves $F_"cl" <= F_"eff" <= F_"cl" + A_c$ directly on `Candidate`, while `corollary_steep_bc_lowers_lens_power` proves on real-valued inputs that a steeper back optic zone radius strictly lowers the required lens power.
 
 == Proved Failure Bounds
 
 The shared library, `OptoFormalCore`, contains #core_total theorems: #core_count("Vergence") on vergence, #core_count("PowerVector") on power vectors, #core_count("TearLens") on tear-lens optics, and #core_count("Multifocal") on multifocal weighting. @tbl:theorems lists the clinically relevant results. Each Lean witness proves an inequality. The computed values come from the production Python functions, evaluated at the same inputs and rounded for display.
 
 #figure(
-  table(
-    columns: (2.1in, 1fr, 1.45in),
-    align: left + top,
+  {
+    show table: set text(size: 8.5pt)
+    table(
+      columns: (1.82in, 1fr, 1.56in),
+      inset: (x: 4.5pt, y: 2.3pt),
+      align: left + top,
     toprule,
     table.header([*Lean theorem*], [*Proved statement*], [*Computed value*]),
     midrule,
@@ -125,18 +126,19 @@ The shared library, `OptoFormalCore`, contains #core_total theorems: #core_count
     [Exact identity],
     [`rotation_residual_cyl` \ `lars_exact_cancel` \ `lars_wrong_sign_doubled`],
     [A cylinder $C$ rotated by $theta$ leaves $M = 0$ and a residual cylinder $2 abs(C) abs(sin theta)$. The correct LARS adjustment cancels the residual. The wrong sign doubles the angle and leaves $2 abs(C) abs(sin 2 theta)$.],
-    [−2.00 D at 10°: \ #R(data, "rot_10deg_2D_res_D")~D \ Wrong sign: \ #R(data, "lars_wrong_10deg_2D_res_D")~D],
+    [−2.00 D at 10°: #R(data, "rot_10deg_2D_res_D")~D \ Wrong sign: #R(data, "lars_wrong_10deg_2D_res_D")~D],
     [`sam_fap_rule_error_bound` \ `sam_fap_steep_witness`],
     [With $n_t = 1.336$, the linear rule errs by $<= 0.56$ D whenever $r_b$ and $r_k$ lie in $[7.0, 8.6]$ mm and $abs(r_k - r_b) <= 0.3$ mm. The error is $> 0.47$ D at the in-domain witness.],
     [$r_b = 7.0$, $r_k = 7.3$ mm: \ #R(data, "sam_fap_steep_7p3_err_D")~D],
     [`gp_residual_astig_error`],
     [For a spherical gas-permeable lens, $J_"res" = J_"rx" - rho J_K$ with $rho = (n_t - 1)\/(n_k - 1)$. Assuming $rho = 1$ errs by exactly $abs(1 - rho) abs(J_K)$.],
-    [$rho =$ #R(data, "gp_rho_value") ($n_k = 1.3375$) \ $C_K = 2.00$ D: \ $Delta J =$ #R(data, "gp_rho1_J_err_2D_D")~D \ $2 Delta J =$ #R(data, "gp_rho1_cyl_err_2D_D")~D (aligned max)],
+    [$rho =$ #R(data, "gp_rho_value") ($n_k = 1.3375$) \ $C_K = 2.00$ D: $Delta J =$ #R(data, "gp_rho1_J_err_2D_D")~D \ $2 Delta J =$ #R(data, "gp_rho1_cyl_err_2D_D")~D (aligned)],
     [`two_zone_center_near_mono` \ `mean_square_decomp`],
     [If the center power is at least the outer power, the area-weighted power stays between the two and is non-increasing ($<=$) as the pupil dilates beyond $r_c$. The mean-square error splits exactly into squared bias plus variance.],
     [Exact formula and \ bounds],
     bottomrule,
-  ),
+    )
+  },
   caption: [Clinically relevant theorems of the shared Lean 4.12.0 optics library. Every numerical witness lies inside the domain of the matching bound. The middle column is proved in Lean. The right column is computed in Python at the stated inputs, where $C_K$ is the corneal astigmatism, $abs(J_K) = C_K\/2$ is its power-vector magnitude, and $n_k$ is the keratometric index.],
 ) <tbl:theorems>
 
@@ -155,7 +157,7 @@ The gate tolerances and #expected.frozen_analytical_predictions.len() analytical
 
 == Implementation and Convergence
 
-*Vertex transfer.* Over #R(data, "n_abcd_cases") seeded random prescriptions ($F in [-16, +12]$ D, $d in [0, 18]$ mm), the production code agrees with an independent $2 times 2$ ABCD ray-transfer implementation. The maximum bounded relative error $abs(Delta F)\/(1 + abs(F))$, with $F$ the transferred power, is $approx$ #sci(R(data, "max_abcd_rel_err")) (under $2.99 times 10^(-16)$, dimensionless; gate #pow10(gate("abcd_4096_paraxial").limit); a separate thick-tear ABCD check passes the same gate). The ABCD product reduces to the same closed form, so this test checks equivalence of implementations rather than new physics.
+*Vertex transfer.* Over #R(data, "n_abcd_cases") seeded random prescriptions ($F in [-16, +12]$ D, $d in [0, 18]$ mm), the production code agrees with an independent $2 times 2$ ABCD ray-transfer implementation. The maximum bounded relative error $abs(Delta F)\/(1 + abs(F))$, with $F$ the transferred power, is $approx$ #sci(R(data, "max_abcd_rel_err")) (under $2.99 times 10^(-16)$, dimensionless; gate #pow10(gate("abcd_4096_paraxial").limit)\; a separate thick-tear ABCD check passes the same gate). The ABCD product reduces to the same closed form, so this test checks equivalence of implementations rather than new physics.
 
 *Snell convergence.* We trace exact vector Snell rays through a thick tear slab in air ($r_b = 7.5$ mm, $r_k = 8.0$ mm, vault 250 µm) at three relative ray heights. The result converges quadratically to the closed-form Gullstrand equivalent power. The absolute error is $approx$ #R(data, "snell_parax_err_1e1_D")~D at $r\/r_b = 10^(-1)$, $approx$ #R(data, "snell_parax_err_1e2_D")~D at $10^(-2)$, and $approx$ #R(data, "snell_parax_err_1e3_D")~D (under 0.0000038 D) at $10^(-3)$, where the gate is #pow10(gate("snell_paraxial_convergence_1e3").limit)~D.
 
@@ -219,7 +221,7 @@ We test the selector on #R(data, "sku_cases_tested") deterministic cases against
     table.header([*Evidence layer*], [*Scope and status in this study*]),
     midrule,
     [Mathematically proved \ (Lean 4.12.0)],
-    [In `Projects.P01`, two identity bridges (`bridge_candidate_effective_power`, `bridge_candidate_corneal_cyl`) and two corollaries link the FormalGen `Candidate` object directly to the effective-power and corneal-cylinder formulas. Separately in `OptoFormalCore`, #core_total theorems prove algebraic, dimensional, monotonicity, transposition, LARS sign, in-domain tear-lens bound/witness, and multifocal dilation properties (all zero `sorry`, standard axioms only).],
+    [`Projects.P01FormalGenCert` (#R(data, "fg_num_theorems") theorems, #R(data, "fg_num_axioms_audited") audited declarations) proves definedness, domain preservation, dimensional/unit consistency, and reference equality. `Projects.P01` proves two identity bridges and one multifocal-bounds corollary directly on `Candidate`, plus one real-valued steep-base-curve corollary. Separately in `OptoFormalCore`, #core_total theorems prove algebraic, monotonicity, transposition, LARS sign, in-domain tear-lens bound/witness, and multifocal dilation/variance properties (all zero `sorry`, standard axioms only).],
     [Numerically verified and property-tested],
     [#R(data, "n_abcd_cases")-case vertex ABCD check (max error $approx$ #sci(R(data, "max_abcd_rel_err")), under $2.99 times 10^(-16)$) plus thick-tear ABCD check, three-level Snell convergence ($approx$ #R(data, "snell_parax_err_1e3_D")~D, under 0.0000038 D at $10^(-3)$), quadrature convergence, the comparison of spherical aberration in air and on the eye, and the #R(data, "sku_cases_tested")-case catalog selector check (#R(data, "sku_mismatches") mismatches).],
     [Requires bench or clinical validation],
@@ -251,7 +253,7 @@ Whether better arithmetic improves first-trial success remains an open clinical 
 
 *Open release.* The formally verified mathematical core, Lean 4 proof artifacts, independent validation scripts, and synthetic-catalog demo described here are released openly under Apache-2.0 for peer verification. Commercial multi-brand catalog feeds and original-equipment-manufacturer (OEM) integrations are maintained separately outside this public release.
 
-*Availability.* Code, proofs, and receipts are at #link("https://github.com/hamiltoneyeinc/p01-verified-cl-optics") and on Zenodo (#doi_link("10.5281/zenodo.25330542")\; concept DOI #doi_link("10.5281/zenodo.25052788")). FormalGen is at #link("https://github.com/lamm-mit/FormalGen"). Rebuilding the proofs requires a Lean project with Mathlib, an `OptoFormalCore` aggregate import module, and FormalGen's `Static` module. Rerunning the study script requires the FormalGen driver summary. The public tree does not include these build inputs. The figures (requiring Python 3.12+ with `numpy` and `matplotlib`) and this document (Typst 0.15.1) can be regenerated from the repository root:
+*Availability.* Code, proofs, and receipts are at #link("https://github.com/hamiltoneyeinc/p01-verified-cl-optics") and on Zenodo (#doi_link("10.5281/zenodo.25330542")\; concept DOI #doi_link("10.5281/zenodo.25052788")). FormalGen is at #link("https://github.com/lamm-mit/FormalGen"). Rebuilding the proofs requires a Lean project with Mathlib, an `OptoFormalCore` aggregate import module, and FormalGen's `Static` module. Rerunning the study script requires the FormalGen driver summary. The public tree does not include these build inputs. The figures (requiring Python 3.12+ with `numpy`, `matplotlib`, and the Liberation Sans font) and this document (Typst 0.15.1) can be regenerated from the repository root:
 
 ```bash
 python3 paper/make_figures.py

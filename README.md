@@ -4,9 +4,9 @@
 
 **Author:** Christopher Hamilton, O.D. (ORCID [0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615); `christopherhamiltonresearch@gmail.com`)
 
-[Paper (PDF)](paper/whitepaper.pdf) · [Typst source](paper/whitepaper.typ) · [Figure script](paper/make_figures.py) · [Results](evidence/results.json) · [Lean proofs](lean/) · [License](LICENSE)
+[Paper (PDF)](paper/whitepaper.pdf) · [Typst source](paper/whitepaper.typ) · [Figure script](paper/make_figures.py) · [Results](evidence/results.json) · [Expected gates](evidence/expected.json) · [Historical receipt](evidence/receipt.json) · [Review receipt](review/adversarial_review_receipt.json) · [Lean proofs](lean/) · [License](LICENSE) · [Commercial terms](LICENSE-COMMERCIAL.md)
 
-- **Preprint PDF (7 pages, v1.1.0):** [`paper/whitepaper.pdf`](paper/whitepaper.pdf) (SHA-256 `5caa2f563b2d8f405e282a3b1a4cd3734e62d35b8820f89053f3b864f1eca1a7`)
+- **Preprint PDF (6 pages, v1.1.0):** [`paper/whitepaper.pdf`](paper/whitepaper.pdf) (SHA-256 `3df164e9012998cd0d7cd84d00aa3d2a8963ace6d5d7000bb6a1cfe4f12a7107`)
 - **Zenodo DOI (`v1.1.0`):** [`10.5281/zenodo.25330542`](https://doi.org/10.5281/zenodo.25330542) (evergreen concept DOI: [`10.5281/zenodo.25052788`](https://doi.org/10.5281/zenodo.25052788); historical `v1.0.0`: [`10.5281/zenodo.25052789`](https://doi.org/10.5281/zenodo.25052789))
 
 ## What Is Proved & Verified Here
@@ -26,7 +26,7 @@
 All public code uses a **synthetic demo catalog** (`SYNTHETIC-DEMO`) and is an optical verification and first-trial reference only. Final contact lens prescribing requires slit-lamp physiological fitting, over-refraction, and verified manufacturer parameters.
 
 ## Reproduce Figures & Paper (Offline)
-Requires Python 3.12+ with `numpy` and `matplotlib` (for `paper/make_figures.py`) and `typst` (`0.15.1`):
+Requires Python 3.12+ with `numpy`, `matplotlib`, and the `Liberation Sans` system font (for `paper/make_figures.py`), plus `typst` (`0.15.1`):
 
 ```bash
 python3 paper/make_figures.py
@@ -34,7 +34,7 @@ typst compile --root . --creation-timestamp 1797465600 paper/whitepaper.typ pape
 sha256sum -c SHA256SUMS
 ```
 
-*(Note: Rebuilding the Lean 4.12.0 proofs requires a separate Lean project with Mathlib, an `OptoFormalCore` aggregate import module, and FormalGen's `Static` module, and rerunning `sim/run_p01_study.py` requires the FormalGen driver summary; neither build input is bundled in this public release. The preserved historical `evidence/receipt.json` records an earlier intermediate build PDF digest `5ffdd2f0...`, distinct from the locked v1.0.0 PDF `0200b87e...` and the v1.1.0 PDF above.)*
+*(Note on full proof & study replay: Rebuilding the Lean 4.12.0 proofs via `lake build` requires an external Lean project bundling Mathlib, an `OptoFormalCore` aggregate import module, and FormalGen's `Static` module; re-running the numerical study via `python3 sim/run_p01_study.py evidence/expected.json /tmp/p01_out` requires `jax` plus the FormalGen driver summary. Neither external build input is bundled in this public release. The preserved historical `evidence/receipt.json` records an earlier intermediate build PDF digest `5ffdd2f0...`, distinct from the locked v1.0.0 PDF `0200b87e...` and the v1.1.0 PDF above.)*
 
 ## Release History
 - **v1.1.0 (2026-12-17):** Rewrites the manuscript for cleaner presentation and bibliography (`harvard-cite-them-right` with clickable DOIs), redraws Figures 1–2 as pure sans-serif vector PDFs (`paper/make_figures.py`) adding a like-for-like on-eye marginal comparison panel and table, corrects the hand-entered shared-library theorem count (`27` in `lean/OptoFormalCore/`, vs. `25` in v1.0.0), clarifies Lean bridge vs. library scope and denominator conditions, and discloses standalone rebuild prerequisites. All v1.0.0 Lean files, optics code, study script, and `evidence/results.json` are preserved unchanged.
